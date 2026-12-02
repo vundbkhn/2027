@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#9b0707" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Hái Quẻ Bình An - Đón Ngàn Lộc Tết</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson-dark: #5c0404;
+      --crimson-main: #8f0b0b;
+      --crimson-bright: #b91414;
+      --gold-light: #fff0b8;
+      --gold-main: #ffd369;
+      --gold-deep: #d48817;
+      --cream-bg: #fff8e7;
+      --text-dark: #4a0e0e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #6b0303;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Main portrait stage preserving exact 852x1846 artwork proportions */
+    .game-stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #9e0b0b;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 541px) {
+      .game-stage {
+        width: auto;
+        height: 100dvh;
+        aspect-ratio: 852 / 1846;
+        max-width: 100vw;
+      }
+    }
+
+    /* Static locked background layer - zero movement, zero filter, zero scaling */
+    .bg-static-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('./bg.png');
+      background-position: center top;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: 1;
+      transform: none !important;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    @media (max-width: 540px) {
+      .bg-static-layer {
+        background-size: cover;
+        background-position: center center;
+      }
+    }
+
+    /* Fireworks canvas layer */
+    #fireworksCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Top HUD Controls */
+    .top-hud {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-main);
+      background: linear-gradient(145deg, rgba(155, 12, 12, 0.9), rgba(88, 4, 4, 0.94));
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 240, 184, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.91);
+    }
+
+    .hud-btn svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+    }
+
+    .update-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #fff0b8;
+      display: none;
+    }
+
+    .update-dot.visible {
+      display: block;
+      animation: pulseBadge 1.5s infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+
+    /* Fortune Cylinder Stage (Positioned in open courtyard below main banner, above bottom clouds) */
+    .fortune-stage {
+      position: absolute;
+      left: 50%;
+      bottom: 10.5%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 360px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    /* Multi-Layer SVG Container for Tube + 8 Individual Sticks */
+    .cylinder-assembly {
+      position: relative;
+      width: 210px;
+      height: 310px;
+      transform-origin: 50% 88%;
+      will-change: transform;
+    }
+
+    /* Shaking animation for the whole cylinder during 4s */
+    .cylinder-assembly.is-shaking {
+      animation: cylinderShake 0.24s ease-in-out infinite;
+    }
+
+    @keyframes cylinderShake {
+      0%   { transform: rotate(0deg) translateY(0px); }
+      18%  { transform: rotate(-9.5deg) translateY(-6px); }
+      38%  { transform: rotate(8.5deg) translateY(-2px); }
+      58%  { transform: rotate(-7.5deg) translateY(-8px); }
+      78%  { transform: rotate(9deg) translateY(-3px); }
+      100% { transform: rotate(0deg) translateY(0px); }
+    }
+
+    /* Layer 1: Back Rim & Dark Inner Cavity of Tube */
+    .tube-back-layer {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 146px;
+      height: 196px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Layer 2: Container for 8 Separated SVG Bamboo Fortune Sticks */
+    .sticks-layer-group {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 220px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .bamboo-stick-svg {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 22px;
+      height: 175px;
+      transform-origin: 50% 92%;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      will-change: transform;
+    }
+
+    /* Individual stick rattle animation during 4s shake */
+    .cylinder-assembly.is-shaking .bamboo-stick-svg {
+      animation: stickRattle 0.19s ease-in-out infinite alternate;
+      animation-delay: var(--rattle-delay, 0s);
+    }
+
+    @keyframes stickRattle {
+      0% {
+        transform: translateX(var(--base-x, 0px)) translateY(var(--base-y, 0px)) rotate(var(--base-rot, 0deg));
+      }
+      50% {
+        transform: translateX(calc(var(--base-x, 0px) + var(--shake-x, 2px))) translateY(calc(var(--base-y, 0px) - var(--shake-lift, 16px))) rotate(calc(var(--base-rot, 0deg) + var(--shake-rot, 5deg)));
+      }
+      100% {
+        transform: translateX(calc(var(--base-x, 0px) - var(--shake-x, 2px))) translateY(calc(var(--base-y, 0px) - 5px)) rotate(calc(var(--base-rot, 0deg) - var(--shake-rot, 5deg)));
+      }
+    }
+
+    /* Winning stick emerging upward out of the cylinder */
+    .bamboo-stick-svg.is-winner {
+      z-index: 5;
+      transform: translateX(-50%) translateY(-132px) rotate(0deg) scale(1.14) !important;
+      filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.95));
+    }
+
+    /* Golden aura burst behind winning stick */
+    .winner-aura {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.4);
+      width: 170px;
+      height: 170px;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .winner-aura.active {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      animation: spinAura 8s linear infinite;
+    }
+
+    @keyframes spinAura {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to   { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    /* Layer 3: Front Body of Bamboo/Lacquer Fortune Tube */
+    .tube-front-layer {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 162px;
+      height: 204px;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 16px rgba(45, 2, 2, 0.65));
+    }
+
+    /* Subtle idle tap instruction pill */
+    .tap-cue {
+      margin-top: 4px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(145, 10, 10, 0.92), rgba(86, 4, 4, 0.95));
+      border: 1.5px solid var(--gold-main);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      animation: gentleFloat 2.2s ease-in-out infinite;
+      transition: opacity 0.25s ease;
+    }
+
+    .tap-cue.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Modal Backdrop & Cards */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(38, 2, 2, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      max-height: 84dvh;
+      background: linear-gradient(180deg, #fffdf7 0%, #fff3d6 100%);
+      border: 3px solid var(--gold-deep);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #fff6db;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.86) translateY(18px);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #a60d0d 0%, #6e0505 100%);
+      padding: 14px 16px;
+      border-bottom: 2px solid var(--gold-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--gold-light);
+      flex-shrink: 0;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--gold-main);
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 211, 105, 0.65);
+      background: rgba(65, 2, 2, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:active {
+      transform: scale(0.9);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      color: var(--text-dark);
+      flex: 1;
+    }
+
+    /* Fortune Result Popup Specific Styling */
+    .result-card {
+      text-align: center;
+      background: radial-gradient(circle at top, #fffdf8 0%, #ffefc7 100%);
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #960b0b;
+      color: var(--gold-main);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      border: 1px solid var(--gold-main);
+    }
+
+    .result-stick-name {
+      font-size: 26px;
+      font-weight: 900;
+      color: #9e0b0b;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .result-scroll-box {
+      position: relative;
+      background: #fff9eb;
+      border: 2px solid #d99426;
+      border-radius: 14px;
+      padding: 20px 16px;
+      margin: 6px 0 14px;
+      box-shadow: inset 0 2px 8px rgba(180, 110, 15, 0.12);
+    }
+
+    .result-content-text {
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: #4d0b0b;
+      word-break: break-word;
+    }
+
+    .result-time {
+      font-size: 12px;
+      color: #8a5a2b;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--gold-main);
+      background: linear-gradient(180deg, #b81212 0%, #7d0606 100%);
+      color: var(--gold-light);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(125, 6, 6, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #c98620;
+      background: #fff3d1;
+      color: #6e1409;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Settings List & Toggle Switches */
+    .setting-section {
+      background: #fff9eb;
+      border: 1.5px solid #e3b464;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .setting-section-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #960b0b;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(196, 136, 42, 0.35);
+      gap: 10px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4a0e0e;
+    }
+
+    .setting-sub {
+      font-size: 12px;
+      color: #7d5228;
+      margin-top: 2px;
+    }
+
+    /* Custom Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #d4bfa0;
+      transition: 0.25s;
+      border-radius: 34px;
+      border: 1.5px solid #b58338;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 2.5px;
+      background-color: #fffdf8;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    input:checked + .slider {
+      background-color: #a60d0d;
+      border-color: var(--gold-deep);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(21px);
+      background-color: var(--gold-main);
+    }
+
+    /* Protected Fortune Menu Trigger Card */
+    .protected-menu-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 2px solid #d48817;
+      background: linear-gradient(135deg, #9e0b0b 0%, #6e0505 100%);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(110, 5, 5, 0.25);
+    }
+
+    .protected-menu-btn:active {
+      transform: scale(0.98);
+    }
+
+    .protected-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .protected-menu-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-main);
+    }
+
+    .protected-menu-desc {
+      font-size: 11.5px;
+      color: #ffe8ad;
+      margin-top: 2px;
+    }
+
+    /* Passcode Keypad View */
+    .passcode-box {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .passcode-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 16px 0 12px;
+    }
+
+    .passcode-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #9e0b0b;
+      background: transparent;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .passcode-dot.filled {
+      background: #9e0b0b;
+      transform: scale(1.1);
+    }
+
+    .passcode-dots.shake-error {
+      animation: errorShake 0.35s ease;
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .passcode-error-msg {
+      min-height: 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #b91414;
+      margin-bottom: 12px;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto 14px;
+    }
+
+    .key-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid #d48817;
+      background: #fff6de;
+      color: #5c0404;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .key-btn:active {
+      background: #f5d996;
+      transform: scale(0.95);
+    }
+
+    .key-btn.key-action {
+      font-size: 13px;
+      font-weight: 700;
+      background: #f7e4b5;
+    }
+
+    /* Fortune Config List (Unlocked Admin View) */
+    .rate-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fcedc7;
+      border: 1.5px solid #d48817;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .rate-total-ok {
+      color: #15803d;
+    }
+
+    .rate-total-warn {
+      color: #b91414;
+    }
+
+    .fortune-edit-item {
+      background: #fff9eb;
+      border: 1.5px solid #dfb063;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .fortune-edit-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .fortune-index-badge {
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #960b0b;
+      color: var(--gold-main);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #cfa052;
+      background: #ffffff;
+      color: #3d0909;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: #9e0b0b;
+    }
+
+    .rate-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 86px;
+      flex-shrink: 0;
+    }
+
+    .rate-input {
+      width: 62px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .admin-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* History List Styling */
+    .history-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: #825226;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .history-item {
+      background: #fff9eb;
+      border: 1.5px solid #e0b163;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+    }
+
+    .history-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .history-stick-tag {
+      font-size: 13px;
+      font-weight: 900;
+      color: #960b0b;
+      text-transform: uppercase;
+    }
+
+    .history-date {
+      font-size: 11.5px;
+      color: #85582b;
+    }
+
+    .history-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #420b0b;
+      line-height: 1.4;
+    }
+
+    /* Inline Toast Feedback */
+    .toast-banner {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(82, 4, 4, 0.95);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold-main);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-view {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-stage" id="gameStage">
+    <!-- 1. Static Untouched Background Layer -->
+    <div class="bg-static-layer" aria-hidden="true"></div>
+
+    <!-- 2. Golden Fireworks Overlay Canvas -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- 3. Top Navigation Bar (Music, History, Settings) -->
+    <header class="top-hud">
+      <div class="hud-group">
+        <button class="hud-btn" id="btnMusic" type="button" aria-label="Bật tắt nhạc nền">
+          <!-- Music On SVG -->
+          <svg id="iconMusicOn" viewBox="0 0 24 24" fill="none">
+            <path d="M9 17.5V6.2L19 4V15.3" stroke="#FFD369" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="6.5" cy="17.5" r="2.8" fill="#FFD369"/>
+            <circle cx="16.5" cy="15.3" r="2.8" fill="#FFD369"/>
+          </svg>
+          <!-- Music Off SVG -->
+          <svg id="iconMusicOff" class="hidden-view" viewBox="0 0 24 24" fill="none">
+            <path d="M9 17.5V6.2L19 4V15.3" stroke="#FFD369" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+            <circle cx="6.5" cy="17.5" r="2.6" fill="#FFD369" opacity="0.55"/>
+            <circle cx="16.5" cy="15.3" r="2.6" fill="#FFD369" opacity="0.55"/>
+            <line x1="4" y1="4" x2="20" y2="20" stroke="#FF7B7B" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="hud-group">
+        <button class="hud-btn" id="btnHistory" type="button" aria-label="Lịch sử gieo quẻ">
+          <!-- Scroll History SVG -->
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 4H17C18.6569 4 20 5.34315 20 7V17C20 18.6569 18.6569 20 17 20H7C5.34315 20 4 18.6569 4 17V7C4 5.34315 5.34315 4 7 4Z" stroke="#FFD369" stroke-width="2"/>
+            <path d="M12 8V12.2L15 14" stroke="#FFF0B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button class="hud-btn" id="btnSettings" type="button" aria-label="Cài đặt">
+          <span class="update-dot" id="updateBadgeDot"></span>
+          <!-- Ornate Gear SVG -->
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="3.2" stroke="#FFF0B8" stroke-width="2.2"/>
+            <path d="M12 2.8V5.1M12 18.9V21.2M4.93 4.93L6.56 6.56M17.44 17.44L19.07 19.07M2.8 12H5.1M18.9 12H21.2M4.93 19.07L6.56 17.44M17.44 6.56L19.07 4.93" stroke="#FFD369" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4. Interactive Fortune Cylinder & 8 Separate SVG Bamboo Sticks -->
+    <main class="fortune-stage" id="fortuneTrigger" role="button" tabindex="0" aria-label="Chạm vào ống quẻ để gieo quẻ đầu năm">
+      <div class="cylinder-assembly" id="cylinderAssembly">
+        <!-- Winner Radial Aura SVG -->
+        <svg class="winner-aura" id="winnerAura" viewBox="0 0 160 160" fill="none">
+          <defs>
+            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF4B8" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#FFD369" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#FFD369" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="80" cy="80" r="76" fill="url(#auraGrad)"/>
+          <g stroke="#FFF0B8" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
+            <line x1="80" y1="6" x2="80" y2="28"/>
+            <line x1="80" y1="132" x2="80" y2="154"/>
+            <line x1="6" y1="80" x2="28" y2="80"/>
+            <line x1="132" y1="80" x2="154" y2="80"/>
+            <line x1="27" y1="27" x2="43" y2="43"/>
+            <line x1="117" y1="117" x2="133" y2="133"/>
+            <line x1="133" y1="27" x2="117" y2="43"/>
+            <line x1="43" y1="117" x2="27" y2="133"/>
+          </g>
+        </svg>
+
+        <!-- SVG LAYER 1: Back Rim & Dark Inner Cavity of Fortune Tube -->
+        <svg class="tube-back-layer" viewBox="0 0 150 200" fill="none">
+          <defs>
+            <linearGradient id="tubeInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#290202"/>
+              <stop offset="100%" stop-color="#520707"/>
+            </linearGradient>
+            <linearGradient id="rimBackGold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#B87314"/>
+              <stop offset="50%" stop-color="#FFE082"/>
+              <stop offset="100%" stop-color="#B87314"/>
+            </linearGradient>
+          </defs>
+          <!-- Back upper lip -->
+          <ellipse cx="75" cy="24" rx="64" ry="17" fill="url(#rimBackGold)"/>
+          <!-- Deep interior cavity -->
+          <ellipse cx="75" cy="26" rx="58" ry="14" fill="url(#tubeInnerGrad)"/>
+        </svg>
+
+        <!-- SVG LAYER 2: 8 Separate SVG Bamboo Fortune Sticks (Generated dynamically as 8 distinct SVG layers) -->
+        <div class="sticks-layer-group" id="sticksLayerGroup"></div>
+
+        <!-- SVG LAYER 3: Front Body of Ornate Red & Gold Fortune Tube -->
+        <svg class="tube-front-layer" viewBox="0 0 166 210" fill="none">
+          <defs>
+            <linearGradient id="tubeRedBody" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#690404"/>
+              <stop offset="22%" stop-color="#B81414"/>
+              <stop offset="50%" stop-color="#D91E1E"/>
+              <stop offset="78%" stop-color="#A80E0E"/>
+              <stop offset="100%" stop-color="#590303"/>
+            </linearGradient>
+            <linearGradient id="goldBandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9E5E0E"/>
+              <stop offset="28%" stop-color="#FFD978"/>
+              <stop offset="50%" stop-color="#FFF2BD"/>
+              <stop offset="72%" stop-color="#F5B841"/>
+              <stop offset="100%" stop-color="#8C510A"/>
+            </linearGradient>
+            <linearGradient id="medallionGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0B5"/>
+              <stop offset="50%" stop-color="#F7BA45"/>
+              <stop offset="100%" stop-color="#B87212"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Main Cylinder Body -->
+          <path d="M19 28 C19 39, 147 39, 147 28 L142 182 C142 196, 24 196, 24 182 Z" fill="url(#tubeRedBody)" stroke="#702F04" stroke-width="1.5"/>
+
+          <!-- Subtle vertical bamboo slats shading -->
+          <line x1="48" y1="36" x2="50" y2="189" stroke="#4D0202" stroke-width="1.2" opacity="0.45"/>
+          <line x1="83" y1="38" x2="83" y2="192" stroke="#4D0202" stroke-width="1.2" opacity="0.35"/>
+          <line x1="118" y1="36" x2="116" y2="189" stroke="#4D0202" stroke-width="1.2" opacity="0.45"/>
+
+          <!-- Front Upper Rim Arc (Overlaps bottom of sticks) -->
+          <path d="M17 24 C17 37, 149 37, 149 24 L148 34 C148 47, 18 47, 18 34 Z" fill="url(#goldBandGrad)" stroke="#7A3E06" stroke-width="1"/>
+
+          <!-- Decorative Upper Cloud Scroll Band -->
+          <path d="M19 46 C45 55, 121 55, 147 46 L146 55 C120 64, 46 64, 20 55 Z" fill="url(#goldBandGrad)" opacity="0.92"/>
+
+          <!-- Center Diamond Golden Plaque -->
+          <g transform="translate(83, 112)">
+            <polygon points="0,-38 38,0 0,38 -38,0" fill="url(#medallionGrad)" stroke="#6E0707" stroke-width="2.2"/>
+            <polygon points="0,-30 30,0 0,30 -30,0" fill="#8F0A0A" stroke="#FFE394" stroke-width="1.4"/>
+            <!-- Corner golden dots -->
+            <circle cx="0" cy="-21" r="2.2" fill="#FFD978"/>
+            <circle cx="21" cy="0" r="2.2" fill="#FFD978"/>
+            <circle cx="0" cy="21" r="2.2" fill="#FFD978"/>
+            <circle cx="-21" cy="0" r="2.2" fill="#FFD978"/>
+            <!-- Stylized Vietnamese LỘC Typography inside plaque -->
+            <text x="0" y="6" text-anchor="middle" fill="#FFE699" font-size="16" font-weight="900" letter-spacing="1">LỘC</text>
+          </g>
+
+          <!-- Bottom Decorative Gold Collar -->
+          <path d="M22 168 C48 178, 118 178, 144 168 L142 183 C142 197, 24 197, 24 183 Z" fill="url(#goldBandGrad)" stroke="#7A3E06" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <!-- Tap Prompt Pill -->
+      <div class="tap-cue" id="tapCue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3V6M12 18V21M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M3 12H6M18 12H21" stroke="#FFD369" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="3.5" fill="#FFF0B8"/>
+        </svg>
+        <span id="tapCueText">Chạm ống xin quẻ</span>
+      </div>
+    </main>
+
+    <!-- 5. Fortune Result Popup Modal -->
+    <div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true">
+      <div class="modal-card result-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.8 8.5L21.8 9.2L16.5 13.8L18.1 20.7L12 17L5.9 20.7L7.5 13.8L2.2 9.2L9.2 8.5L12 2Z" fill="#FFD369"/>
+            </svg>
+            <span class="modal-title">Lộc Quẻ Đầu Năm</span>
+          </div>
+          <button class="modal-close-btn" id="btnCloseResult" type="button" aria-label="Đóng">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="#FFD369" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="result-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="5" fill="#FFD369"/>
+            </svg>
+            <span>Quẻ Cát Tường</span>
+          </div>
+          <div class="result-stick-name" id="resultStickName">Quẻ 1</div>
+          <div class="result-scroll-box">
+            <div class="result-content-text" id="resultStickContent">Nội dung A</div>
+          </div>
+          <div class="result-time" id="resultTimestamp"></div>
+          <button class="btn-primary" id="btnAcceptFortune" type="button">
+            <span>Nhận Lộc Đầu Xuân</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. History Modal -->
+    <div class="modal-overlay" id="historyModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="3" stroke="#FFD369" stroke-width="2"/>
+              <path d="M12 8V12L15 14" stroke="#FFF0B8" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span class="modal-title">Lịch Sử Gieo Quẻ</span>
+          </div>
+          <button class="modal-close-btn" id="btnCloseHistory" type="button" aria-label="Đóng lịch sử">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="#FFD369" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="historyListContainer"></div>
+          <button class="btn-secondary" id="btnClearHistory" type="button" style="margin-top: 8px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M4 7H20M9 7V4H15V7M7 7L8 20H16L17 7" stroke="#8F0B0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="clearHistoryLabel">Xóa Toàn Bộ Lịch Sử</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Settings Modal (General + Passcode 1234 Gate + Fortune Rate Editor + Offline Version Updater) -->
+    <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="3" stroke="#FFF0B8" stroke-width="2"/>
+              <path d="M12 3V5.5M12 18.5V21M3 12H5.5M18.5 12H21M5.6 5.6L7.4 7.4M16.6 16.6L18.4 18.4M5.6 18.4L7.4 16.6M16.6 7.4L18.4 5.6" stroke="#FFD369" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span class="modal-title" id="settingsModalTitle">Cài Đặt Trò Chơi</span>
+          </div>
+          <button class="modal-close-btn" id="btnCloseSettings" type="button" aria-label="Đóng cài đặt">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="#FFD369" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <!-- VIEW A: Main Settings Menu -->
+          <div id="settingsMainView">
+            <div class="setting-section">
+              <div class="setting-section-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 18V6L19 4V16" stroke="#960B0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="6.5" cy="18" r="2.5" fill="#960B0B"/>
+                  <circle cx="16.5" cy="16" r="2.5" fill="#960B0B"/>
+                </svg>
+                <span>Âm Thanh & Hiệu Ứng</span>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Nhạc nền không lời Tết</div>
+                  <div class="setting-sub">Giai điệu xuân nhẹ nhàng, không chạy nền khóa màn hình</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggleBgm" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Hiệu ứng âm thanh lắc & mở quẻ</div>
+                  <div class="setting-sub">Tiếng thẻ tre va chạm và chuông chúc mừng</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggleSfx" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Hiệu ứng pháo hoa</div>
+                  <div class="setting-sub">Pháo hoa vàng rực rỡ trên nền trời</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="toggleFireworks" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Separate Menu for Fortune Contents & Probabilities (Passcode Protected) -->
+            <div class="setting-section">
+              <div class="setting-section-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <rect x="5" y="11" width="14" height="10" rx="2" stroke="#960B0B" stroke-width="2.2"/>
+                  <path d="M8 11V7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7V11" stroke="#960B0B" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span>Cấu Hình Quà & Tỉ Lệ Quẻ</span>
+              </div>
+
+              <button class="protected-menu-btn" id="btnOpenPasscode" type="button">
+                <div class="protected-menu-left">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="10" width="16" height="11" rx="2.5" fill="#FFD369"/>
+                    <path d="M8 10V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V10" stroke="#FFF0B8" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="15.5" r="1.6" fill="#7D0606"/>
+                  </svg>
+                  <div>
+                    <div class="protected-menu-title">Quẻ Thẻ & Tỉ Lệ Trúng</div>
+                    <div class="protected-menu-desc">Yêu cầu mật khẩu để chỉnh nội dung 8 quẻ</div>
+                  </div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 6L15 12L9 18" stroke="#FFD369" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Offline & Auto Version Check Section -->
+            <div class="setting-section" style="margin-bottom: 0;">
+              <div class="setting-section-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12C4 7.58172 7.58172 4 12 4C14.8 4 17.26 5.44 18.68 7.62" stroke="#960B0B" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M19 3V8H14" stroke="#960B0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Phiên Bản & Chế Độ Offline</span>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" id="versionDisplayLabel">Phiên bản hiện tại: v1.0.0</div>
+                  <div class="setting-sub" id="updateStatusText">Sẵn sàng hoạt động Offline</div>
+                </div>
+              </div>
+
+              <button class="btn-secondary" id="btnCheckUpdate" type="button" style="margin-top: 8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C15.3 3 18.18 4.78 19.75 7.43" stroke="#6E1409" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M21 3V8H16" stroke="#6E1409" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Kiểm Tra & Cập Nhật Phiên Bản Mới</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- VIEW B: Passcode Gate (1234) -->
+          <div id="settingsPasscodeView" class="hidden-view">
+            <div class="passcode-box">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" style="margin: 0 auto 6px;">
+                <rect x="4" y="10" width="16" height="11" rx="2.5" fill="#9E0B0B" stroke="#D48817" stroke-width="1.6"/>
+                <path d="M8 10V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V10" stroke="#9E0B0B" stroke-width="2.3" stroke-linecap="round"/>
+                <circle cx="12" cy="15.5" r="1.8" fill="#FFD369"/>
+              </svg>
+              <div style="font-size: 15px; font-weight: 900; color: #7D0606;">NHẬP MẬT KHẨU QUẢN TRỊ</div>
+              <div style="font-size: 12.5px; color: #7A5026; margin-top: 3px;">Nhập mã 4 chữ số để cài đặt nội dung và tỉ lệ quẻ</div>
+
+              <div class="passcode-dots" id="passcodeDots">
+                <span class="passcode-dot"></span>
+                <span class="passcode-dot"></span>
+                <span class="passcode-dot"></span>
+                <span class="passcode-dot"></span>
+              </div>
+              <div class="passcode-error-msg" id="passcodeErrorMsg"></div>
+
+              <div class="keypad-grid" id="keypadGrid">
+                <button class="key-btn" type="button" data-key="1">1</button>
+                <button class="key-btn" type="button" data-key="2">2</button>
+                <button class="key-btn" type="button" data-key="3">3</button>
+                <button class="key-btn" type="button" data-key="4">4</button>
+                <button class="key-btn" type="button" data-key="5">5</button>
+                <button class="key-btn" type="button" data-key="6">6</button>
+                <button class="key-btn" type="button" data-key="7">7</button>
+                <button class="key-btn" type="button" data-key="8">8</button>
+                <button class="key-btn" type="button" data-key="9">9</button>
+                <button class="key-btn key-action" type="button" id="btnPasscodeBack">Quay Lại</button>
+                <button class="key-btn" type="button" data-key="0">0</button>
+                <button class="key-btn key-action" type="button" id="btnPasscodeDel">Xóa</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW C: Fortune Contents & Probabilities Editor (Unlocked after 1234) -->
+          <div id="settingsFortuneEditorView" class="hidden-view">
+            <div class="rate-summary-bar">
+              <span>Tổng tỉ lệ 8 quẻ:</span>
+              <span id="totalRateDisplay" class="rate-total-ok">100%</span>
+            </div>
+
+            <div id="fortuneEditorList"></div>
+
+            <div class="admin-btn-row">
+              <button class="btn-secondary" id="btnResetDefaultFortunes" type="button">
+                <span>Mặc Định</span>
+              </button>
+              <button class="btn-secondary" id="btnBackFromEditor" type="button">
+                <span>Quay Lại</span>
+              </button>
+            </div>
+            <button class="btn-primary" id="btnSaveFortunes" type="button" style="margin-top: 9px;">
+              <span>Lưu Cài Đặt Quẻ Thẻ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Toast Notification -->
+    <div class="toast-banner" id="toastBanner"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const APP_VERSION = '1.0.0';
+      const ADMIN_PASSCODE = '1234';
+      const STORAGE_KEYS = {
+        FORTUNES: 'hai_que_fortunes_v1',
+        HISTORY: 'hai_que_history_v1',
+        PREFS: 'hai_que_prefs_v1'
+      };
+
+      const DEFAULT_FORTUNES = [
+        { id: 1, title: 'Quẻ 1', content: 'Nội dung A', weight: 30 },
+        { id: 2, title: 'Quẻ 2', content: 'Nội dung B', weight: 10 },
+        { id: 3, title: 'Quẻ 3', content: 'Nội dung C', weight: 10 },
+        { id: 4, title: 'Quẻ 4', content: 'Nội dung D', weight: 10 },
+        { id: 5, title: 'Quẻ 5', content: 'Nội dung E', weight: 10 },
+        { id: 6, title: 'Quẻ 6', content: 'Nội dung F', weight: 10 },
+        { id: 7, title: 'Quẻ 7', content: 'Nội dung G', weight: 10 },
+        { id: 8, title: 'Quẻ 8', content: 'Nội dung H', weight: 10 }
+      ];
+
+      // App State
+      let fortunes = loadFortunes();
+      let historyList = loadHistory();
+      let prefs = loadPrefs();
+      let isShaking = false;
+      let passcodeInput = '';
+      let clearConfirmPending = false;
+      let swRegistration = null;
+
+      // DOM References
+      const cylinderAssembly = document.getElementById('cylinderAssembly');
+      const sticksLayerGroup = document.getElementById('sticksLayerGroup');
+      const winnerAura = document.getElementById('winnerAura');
+      const fortuneTrigger = document.getElementById('fortuneTrigger');
+      const tapCue = document.getElementById('tapCue');
+      const tapCueText = document.getElementById('tapCueText');
+
+      const btnMusic = document.getElementById('btnMusic');
+      const iconMusicOn = document.getElementById('iconMusicOn');
+      const iconMusicOff = document.getElementById('iconMusicOff');
+      const btnHistory = document.getElementById('btnHistory');
+      const btnSettings = document.getElementById('btnSettings');
+      const updateBadgeDot = document.getElementById('updateBadgeDot');
+
+      const resultModal = document.getElementById('resultModal');
+      const resultStickName = document.getElementById('resultStickName');
+      const resultStickContent = document.getElementById('resultStickContent');
+      const resultTimestamp = document.getElementById('resultTimestamp');
+      const btnCloseResult = document.getElementById('btnCloseResult');
+      const btnAcceptFortune = document.getElementById('btnAcceptFortune');
+
+      const historyModal = document.getElementById('historyModal');
+      const historyListContainer = document.getElementById('historyListContainer');
+      const btnCloseHistory = document.getElementById('btnCloseHistory');
+      const btnClearHistory = document.getElementById('btnClearHistory');
+      const clearHistoryLabel = document.getElementById('clearHistoryLabel');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const settingsModalTitle = document.getElementById('settingsModalTitle');
+      const btnCloseSettings = document.getElementById('btnCloseSettings');
+      const settingsMainView = document.getElementById('settingsMainView');
+      const settingsPasscodeView = document.getElementById('settingsPasscodeView');
+      const settingsFortuneEditorView = document.getElementById('settingsFortuneEditorView');
+
+      const toggleBgm = document.getElementById('toggleBgm');
+      const toggleSfx = document.getElementById('toggleSfx');
+      const toggleFireworks = document.getElementById('toggleFireworks');
+      const btnOpenPasscode = document.getElementById('btnOpenPasscode');
+      const versionDisplayLabel = document.getElementById('versionDisplayLabel');
+      const updateStatusText = document.getElementById('updateStatusText');
+      const btnCheckUpdate = document.getElementById('btnCheckUpdate');
+
+      const passcodeDots = document.getElementById('passcodeDots');
+      const passcodeErrorMsg = document.getElementById('passcodeErrorMsg');
+      const keypadGrid = document.getElementById('keypadGrid');
+      const btnPasscodeBack = document.getElementById('btnPasscodeBack');
+      const btnPasscodeDel = document.getElementById('btnPasscodeDel');
+
+      const fortuneEditorList = document.getElementById('fortuneEditorList');
+      const totalRateDisplay = document.getElementById('totalRateDisplay');
+      const btnResetDefaultFortunes = document.getElementById('btnResetDefaultFortunes');
+      const btnBackFromEditor = document.getElementById('btnBackFromEditor');
+      const btnSaveFortunes = document.getElementById('btnSaveFortunes');
+
+      const toastBanner = document.getElementById('toastBanner');
+
+      // Storage Helpers
+      function loadFortunes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.FORTUNES);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length === 8) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_FORTUNES));
+      }
+
+      function saveFortunes(list) {
+        fortunes = list;
+        try {
+          localStorage.setItem(STORAGE_KEYS.FORTUNES, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveHistory(list) {
+        historyList = list;
+        try {
+          localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.PREFS);
+          if (raw) {
+            return Object.assign({ bgm: true, sfx: true, fireworks: true }, JSON.parse(raw));
+          }
+        } catch (e) {}
+        return { bgm: true, sfx: true, fireworks: true };
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastBanner.classList.remove('show');
+        }, 2300);
+      }
+
+      // =========================================================================
+      // 1. RENDER 8 SEPARATE SVG BAMBOO STICKS INSIDE THE CYLINDER
+      // =========================================================================
+      const ROMAN_LABELS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+      const STICK_LAYOUTS = [
+        { x: -46, y: 12, rot: -15, delay: '0.00s', shakeLift: 18, shakeRot: 6 },
+        { x: -33, y: 5,  rot: -10, delay: '0.05s', shakeLift: 22, shakeRot: -5 },
+        { x: -20, y: 0,  rot: -6,  delay: '0.11s', shakeLift: 19, shakeRot: 7 },
+        { x: -7,  y: -3, rot: -2,  delay: '0.03s', shakeLift: 25, shakeRot: -6 },
+        { x: 7,   y: -2, rot: 3,   delay: '0.08s', shakeLift: 24, shakeRot: 6 },
+        { x: 20,  y: 1,  rot: 7,   delay: '0.14s', shakeLift: 20, shakeRot: -7 },
+        { x: 33,  y: 6,  rot: 11,  delay: '0.02s', shakeLift: 22, shakeRot: 5 },
+        { x: 45,  y: 13, rot: 15,  delay: '0.09s', shakeLift: 17, shakeRot: -6 }
+      ];
+
+      function renderEightStickSVGs() {
+        sticksLayerGroup.innerHTML = '';
+        STICK_LAYOUTS.forEach((cfg, idx) => {
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '0 0 26 190');
+          svg.setAttribute('class', 'bamboo-stick-svg');
+          svg.setAttribute('id', `bambooStick-${idx}`);
+          svg.style.setProperty('--base-x', `${cfg.x - 11}px`);
+          svg.style.setProperty('--base-y', `${cfg.y}px`);
+          svg.style.setProperty('--base-rot', `${cfg.rot}deg`);
+          svg.style.setProperty('--rattle-delay', cfg.delay);
+          svg.style.setProperty('--shake-lift', `${cfg.shakeLift}px`);
+          svg.style.setProperty('--shake-rot', `${cfg.shakeRot}deg`);
+          svg.style.setProperty('--shake-x', `${idx % 2 === 0 ? 3 : -3}px`);
+          svg.style.transform = `translateX(${cfg.x - 11}px) translateY(${cfg.y}px) rotate(${cfg.rot}deg)`;
+
+          svg.innerHTML = `
+            <defs>
+              <linearGradient id="bambooWood-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#B87324"/>
+                <stop offset="32%" stop-color="#FCE19C"/>
+                <stop offset="68%" stop-color="#E5A84B"/>
+                <stop offset="100%" stop-color="#965614"/>
+              </linearGradient>
+            </defs>
+            <!-- Bamboo Stick Body -->
+            <path d="M4 16 C4 8, 22 8, 22 16 L20 186 L6 186 Z" fill="url(#bambooWood-${idx})" stroke="#6B3708" stroke-width="1.1"/>
+            <!-- Crimson Lacquered Top Tip -->
+            <path d="M4.3 15 C4.3 8.2, 21.7 8.2, 21.7 15 L21.4 30 L4.6 30 Z" fill="#A80E0E"/>
+            <rect x="4.5" y="28" width="17" height="3.2" fill="#FFD369"/>
+            <!-- Bamboo Joint Ring -->
+            <rect x="5" y="76" width="16" height="2.6" rx="1" fill="#8C4E12" opacity="0.75"/>
+            <!-- Vertical Stick Numeral -->
+            <text x="13" y="54" text-anchor="middle" fill="#7A0909" font-size="9.5" font-weight="900">${ROMAN_LABELS[idx]}</text>
+            <!-- Decorative Seal Line -->
+            <line x1="13" y1="60" x2="13" y2="71" stroke="#9E0B0B" stroke-width="1.3" stroke-linecap="round"/>
+          `;
+          sticksLayerGroup.appendChild(svg);
+        });
+      }
+
+      function resetStickPositions() {
+        winnerAura.classList.remove('active');
+        STICK_LAYOUTS.forEach((cfg, idx) => {
+          const el = document.getElementById(`bambooStick-${idx}`);
+          if (el) {
+            el.classList.remove('is-winner');
+            el.style.transform = `translateX(${cfg.x - 11}px) translateY(${cfg.y}px) rotate(${cfg.rot}deg)`;
+          }
+        });
+      }
+
+      // =========================================================================
+      // 2. WEB AUDIO API ENGINE (TET INSTRUMENTAL BGM + SHAKE SFX + REVEAL CHIME)
+      // Pure synthesis -> Zero lock-screen media notification, 100% offline!
+      // =========================================================================
+      let audioCtx = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let isBgmPlaying = false;
+
+      // Joyful Vietnamese Spring Pentatonic Melody (C5, D5, E5, G5, A5, C6)
+      const TET_MELODY = [
+        { f: 523.25, d: 0.28 }, // C5
+        { f: 659.25, d: 0.28 }, // E5
+        { f: 783.99, d: 0.28 }, // G5
+        { f: 880.00, d: 0.42 }, // A5
+        { f: 783.99, d: 0.28 }, // G5
+        { f: 659.25, d: 0.28 }, // E5
+        { f: 587.33, d: 0.45 }, // D5
+        { f: 0,      d: 0.18 },
+        { f: 587.33, d: 0.28 }, // D5
+        { f: 659.25, d: 0.28 }, // E5
+        { f: 783.99, d: 0.28 }, // G5
+        { f: 1046.50, d: 0.46 }, // C6
+        { f: 880.00, d: 0.28 }, // A5
+        { f: 783.99, d: 0.28 }, // G5
+        { f: 659.25, d: 0.48 }, // E5
+        { f: 0,      d: 0.22 },
+        { f: 880.00, d: 0.28 }, // A5
+        { f: 783.99, d: 0.28 }, // G5
+        { f: 659.25, d: 0.28 }, // E5
+        { f: 587.33, d: 0.28 }, // D5
+        { f: 523.25, d: 0.36 }, // C5
+        { f: 587.33, d: 0.28 }, // D5
+        { f: 659.25, d: 0.44 }, // E5
+        { f: 523.25, d: 0.55 }, // C5
+        { f: 0,      d: 0.35 }
+      ];
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playPluckedNote(freq, duration) {
+        if (!prefs.bgm || !audioCtx || audioCtx.state !== 'running' || freq <= 0) return;
+
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        // Dan Tranh / Guzheng plucked harmonic blend
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const subGain = audioCtx.createGain();
+        subGain.gain.setValueAtTime(0.22, now);
+
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.linearRampToValueAtTime(0.065, now + 0.018);
+        gainNode.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.45);
+
+        osc1.connect(gainNode);
+        osc2.connect(subGain);
+        subGain.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.5);
+        osc2.stop(now + duration + 0.5);
+      }
+
+      function scheduleNextBgmNote() {
+        if (!prefs.bgm) {
+          isBgmPlaying = false;
+          return;
+        }
+        isBgmPlaying = true;
+        const note = TET_MELODY[bgmStep % TET_MELODY.length];
+        bgmStep++;
+
+        if (audioCtx && audioCtx.state === 'running') {
+          playPluckedNote(note.f, note.d);
+        }
+
+        bgmTimer = setTimeout(scheduleNextBgmNote, note.d * 1000);
+      }
+
+      function startBgm() {
+        ensureAudioContext();
+        updateMusicButtonsUI();
+        if (!prefs.bgm) return;
+        if (!isBgmPlaying) {
+          scheduleNextBgmNote();
+        }
+      }
+
+      function stopBgm() {
+        isBgmPlaying = false;
+        clearTimeout(bgmTimer);
+        updateMusicButtonsUI();
+      }
+
+      function updateMusicButtonsUI() {
+        toggleBgm.checked = prefs.bgm;
+        if (prefs.bgm) {
+          iconMusicOn.classList.remove('hidden-view');
+          iconMusicOff.classList.add('hidden-view');
+        } else {
+          iconMusicOn.classList.add('hidden-view');
+          iconMusicOff.classList.remove('hidden-view');
+        }
+      }
+
+      // Hollow Bamboo Stick Clack Sound Effect during 4s Shake
+      function playBambooClack() {
+        if (!prefs.sfx) return;
+        const ctx = ensureAudioContext();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const now = ctx.currentTime;
+        const pitch = 460 + Math.random() * 240;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.055);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      // Celebratory Chime & Glissando when Stick Rises & Popup Opens
+      function playRevealChime() {
+        if (!prefs.sfx) return;
+        const ctx = ensureAudioContext();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((freq, i) => {
+          const start = ctx.currentTime + i * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.13, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.85);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.9);
+        });
+      }
+
+      // Auto-start BGM immediately on load and unlock on first user interaction if suspended
+      window.addEventListener('load', () => {
+        if (prefs.bgm) {
+          startBgm();
+        }
+      });
+
+      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => {
+          if (prefs.bgm) {
+            ensureAudioContext();
+            if (!isBgmPlaying) startBgm();
+          }
+        }, { passive: true });
+      });
+
+      // =========================================================================
+      // 3. GOLDEN FIREWORKS CANVAS ENGINE
+      // =========================================================================
+      const fwCanvas = document.getElementById('fireworksCanvas');
+      const fwCtx = fwCanvas.getContext('2d');
+      let fwParticles = [];
+      let fwAutoTimer = null;
+
+      function resizeFireworksCanvas() {
+        const stage = document.getElementById('gameStage');
+        fwCanvas.width = stage.clientWidth;
+        fwCanvas.height = stage.clientHeight;
+      }
+      window.addEventListener('resize', resizeFireworksCanvas);
+      resizeFireworksCanvas();
+
+      function spawnFireworkBurst(x, y) {
+        if (!prefs.fireworks) return;
+        const colors = ['#FFF2B2', '#FFD369', '#FFA726', '#FF6B4A', '#FFE082'];
+        const count = 34;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const speed = 1.4 + Math.random() * 2.8;
+          fwParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.012,
+            size: 1.8 + Math.random() * 2,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function animateFireworks() {
+        fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+        if (prefs.fireworks && fwParticles.length > 0) {
+          for (let i = fwParticles.length - 1; i >= 0; i--) {
+            const p = fwParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.032; // gentle gravity
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+              fwParticles.splice(i, 1);
+              continue;
+            }
+
+            fwCtx.save();
+            fwCtx.globalAlpha = p.alpha;
+            fwCtx.fillStyle = p.color;
+            fwCtx.shadowBlur = 8;
+            fwCtx.shadowColor = p.color;
+            fwCtx.beginPath();
+            fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fwCtx.fill();
+            fwCtx.restore();
+          }
+        }
+        requestAnimationFrame(animateFireworks);
+      }
+      requestAnimationFrame(animateFireworks);
+
+      function startPeriodicFireworks() {
+        clearInterval(fwAutoTimer);
+        fwAutoTimer = setInterval(() => {
+          if (!prefs.fireworks || document.hidden) return;
+          const x = fwCanvas.width * (0.18 + Math.random() * 0.64);
+          const y = fwCanvas.height * (0.12 + Math.random() * 0.28);
+          spawnFireworkBurst(x, y);
+        }, 2800);
+      }
+      startPeriodicFireworks();
+
+      function launchCelebrationSalvo() {
+        if (!prefs.fireworks) return;
+        const spots = [
+          [0.24, 0.22],
+          [0.76, 0.20],
+          [0.35, 0.34],
+          [0.68, 0.32]
+        ];
+        spots.forEach((pt, idx) => {
+          setTimeout(() => {
+            spawnFireworkBurst(fwCanvas.width * pt[0], fwCanvas.height * pt[1]);
+          }, idx * 240);
+        });
+      }
+
+      // =========================================================================
+      // 4. WEIGHTED FORTUNE SELECTION & 4-SECOND SHAKE MECHANISM
+      // =========================================================================
+      function pickWeightedFortune() {
+        const valid = fortunes.filter((f) => Number(f.weight) > 0);
+        const pool = valid.length > 0 ? valid : fortunes;
+        const totalWeight = pool.reduce((sum, item) => sum + Number(item.weight || 0), 0);
+
+        if (totalWeight <= 0) {
+          const randIdx = Math.floor(Math.random() * pool.length);
+          return { fortune: pool[randIdx], stickVisualIndex: randIdx };
+        }
+
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < pool.length; i++) {
+          r -= Number(pool[i].weight);
+          if (r <= 0) {
+            const visualIdx = fortunes.findIndex((x) => x.id === pool[i].id);
+            return { fortune: pool[i], stickVisualIndex: visualIdx >= 0 ? visualIdx : i };
+          }
+        }
+        return { fortune: pool[0], stickVisualIndex: 0 };
+      }
+
+      function formatCurrentDateTime() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(now.getHours())}:${pad(now.getMinutes())} - ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+      }
+
+      function handleShakeTube() {
+        if (isShaking) return;
+        isShaking = true;
+
+        ensureAudioContext();
+        if (prefs.bgm && !isBgmPlaying) startBgm();
+
+        resetStickPositions();
+        tapCueText.textContent = 'Đang gieo quẻ...';
+        cylinderAssembly.classList.add('is-shaking');
+
+        // Trigger rhythmic bamboo clack sounds during the 4-second shake
+        playBambooClack();
+        const clackInterval = setInterval(() => {
+          playBambooClack();
+        }, 165);
+
+        // Shake for 4.0 seconds (4000ms)
+        setTimeout(() => {
+          clearInterval(clackInterval);
+          cylinderAssembly.classList.remove('is-shaking');
+
+          // Pick winning fortune based on configured probabilities
+          const { fortune, stickVisualIndex } = pickWeightedFortune();
+          const winningStickEl = document.getElementById(`bambooStick-${stickVisualIndex}`);
+
+          if (winningStickEl) {
+            winningStickEl.classList.add('is-winner');
+          }
+          winnerAura.classList.add('active');
+          playRevealChime();
+          launchCelebrationSalvo();
+
+          const timeStr = formatCurrentDateTime();
+
+          // Save to history
+          const newRecord = {
+            id: Date.now(),
+            title: fortune.title,
+            content: fortune.content,
+            timestamp: timeStr
+          };
+          historyList.unshift(newRecord);
+          saveHistory(historyList);
+
+          // Show fortune popup after stick finishes rising (900ms)
+          setTimeout(() => {
+            resultStickName.textContent = fortune.title;
+            resultStickContent.textContent = fortune.content;
+            resultTimestamp.textContent = `Thời gian gieo quẻ: ${timeStr}`;
+            resultModal.classList.add('open');
+
+            isShaking = false;
+            tapCueText.textContent = 'Chạm ống xin quẻ';
+          }, 900);
+        }, 4000);
+      }
+
+      fortuneTrigger.addEventListener('click', handleShakeTube);
+      fortuneTrigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleShakeTube();
+        }
+      });
+
+      function closeResultModal() {
+        resultModal.classList.remove('open');
+        resetStickPositions();
+      }
+      btnCloseResult.addEventListener('click', closeResultModal);
+      btnAcceptFortune.addEventListener('click', closeResultModal);
+
+      // =========================================================================
+      // 5. HISTORY MODAL
+      // =========================================================================
+      function renderHistoryModal() {
+        clearConfirmPending = false;
+        clearHistoryLabel.textContent = 'Xóa Toàn Bộ Lịch Sử';
+
+        if (!historyList.length) {
+          historyListContainer.innerHTML = '<div class="history-empty">Chưa có lịch sử gieo quẻ nào. Hãy chạm vào ống quẻ để đón lộc đầu năm!</div>';
+          btnClearHistory.style.display = 'none';
+          return;
+        }
+
+        btnClearHistory.style.display = 'flex';
+        historyListContainer.innerHTML = historyList.map((item) => `
+          <div class="history-item">
+            <div class="history-item-head">
+              <span class="history-stick-tag">${escapeHtml(item.title)}</span>
+              <span class="history-date">${escapeHtml(item.timestamp)}</span>
+            </div>
+            <div class="history-text">${escapeHtml(item.content)}</div>
+          </div>
+        `).join('');
+      }
+
+      btnHistory.addEventListener('click', () => {
+        renderHistoryModal();
+        historyModal.classList.add('open');
+      });
+
+      btnCloseHistory.addEventListener('click', () => {
+        historyModal.classList.remove('open');
+      });
+
+      btnClearHistory.addEventListener('click', () => {
+        if (!clearConfirmPending) {
+          clearConfirmPending = true;
+          clearHistoryLabel.textContent = 'Chạm lần nữa để xác nhận xóa';
+          return;
+        }
+        saveHistory([]);
+        renderHistoryModal();
+        showToast('Đã xóa lịch sử gieo quẻ');
+      });
+
+      // =========================================================================
+      // 6. SETTINGS MODAL & PASSCODE (1234) PROTECTED FORTUNE EDITOR
+      // =========================================================================
+      function showSettingsView(viewName) {
+        settingsMainView.classList.add('hidden-view');
+        settingsPasscodeView.classList.add('hidden-view');
+        settingsFortuneEditorView.classList.add('hidden-view');
+
+        if (viewName === 'main') {
+          settingsModalTitle.textContent = 'Cài Đặt Trò Chơi';
+          settingsMainView.classList.remove('hidden-view');
+        } else if (viewName === 'passcode') {
+          settingsModalTitle.textContent = 'Xác Thực Mật Khẩu';
+          passcodeInput = '';
+          passcodeErrorMsg.textContent = '';
+          updatePasscodeDots();
+          settingsPasscodeView.classList.remove('hidden-view');
+        } else if (viewName === 'editor') {
+          settingsModalTitle.textContent = 'Cài Đặt 8 Quẻ & Tỉ Lệ';
+          renderFortuneEditor();
+          settingsFortuneEditorView.classList.remove('hidden-view');
+        }
+      }
+
+      btnSettings.addEventListener('click', () => {
+        toggleBgm.checked = prefs.bgm;
+        toggleSfx.checked = prefs.sfx;
+        toggleFireworks.checked = prefs.fireworks;
+        versionDisplayLabel.textContent = `Phiên bản hiện tại: v${APP_VERSION}`;
+        showSettingsView('main');
+        settingsModal.classList.add('open');
+      });
+
+      btnCloseSettings.addEventListener('click', () => {
+        settingsModal.classList.remove('open');
+      });
+
+      btnMusic.addEventListener('click', () => {
+        prefs.bgm = !prefs.bgm;
+        savePrefs();
+        if (prefs.bgm) {
+          startBgm();
+          showToast('Đã bật nhạc nền Tết');
+        } else {
+          stopBgm();
+          showToast('Đã tắt nhạc nền');
+        }
+      });
+
+      toggleBgm.addEventListener('change', () => {
+        prefs.bgm = toggleBgm.checked;
+        savePrefs();
+        if (prefs.bgm) startBgm();
+        else stopBgm();
+      });
+
+      toggleSfx.addEventListener('change', () => {
+        prefs.sfx = toggleSfx.checked;
+        savePrefs();
+      });
+
+      toggleFireworks.addEventListener('change', () => {
+        prefs.fireworks = toggleFireworks.checked;
+        savePrefs();
+        if (!prefs.fireworks) {
+          fwParticles = [];
+          fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+        }
+      });
+
+      // Passcode 1234 Gate Logic
+      btnOpenPasscode.addEventListener('click', () => {
+        showSettingsView('passcode');
+      });
+
+      btnPasscodeBack.addEventListener('click', () => {
+        showSettingsView('main');
+      });
+
+      btnPasscodeDel.addEventListener('click', () => {
+        if (passcodeInput.length > 0) {
+          passcodeInput = passcodeInput.slice(0, -1);
+          passcodeErrorMsg.textContent = '';
+          updatePasscodeDots();
+        }
+      });
+
+      function updatePasscodeDots() {
+        const dots = passcodeDots.querySelectorAll('.passcode-dot');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('filled', idx < passcodeInput.length);
+        });
+      }
+
+      keypadGrid.addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('[data-key]');
+        if (!keyBtn) return;
+        if (passcodeInput.length >= 4) return;
+
+        passcodeInput += keyBtn.getAttribute('data-key');
+        updatePasscodeDots();
+
+        if (passcodeInput.length === 4) {
+          if (passcodeInput === ADMIN_PASSCODE) {
+            setTimeout(() => showSettingsView('editor'), 160);
+          } else {
+            passcodeErrorMsg.textContent = 'Mật khẩu không chính xác. Vui lòng thử lại.';
+            passcodeDots.classList.remove('shake-error');
+            void passcodeDots.offsetWidth;
+            passcodeDots.classList.add('shake-error');
+            setTimeout(() => {
+              passcodeInput = '';
+              updatePasscodeDots();
+            }, 420);
+          }
+        }
+      });
+
+      // Fortune Contents & Rates Editor
+      function updateTotalRateUI() {
+        const rateInputs = fortuneEditorList.querySelectorAll('.rate-input');
+        let sum = 0;
+        rateInputs.forEach((inp) => {
+          sum += Math.max(0, Number(inp.value) || 0);
+        });
+        totalRateDisplay.textContent = `${sum}%`;
+        if (sum === 100) {
+          totalRateDisplay.className = 'rate-total-ok';
+        } else {
+          totalRateDisplay.className = 'rate-total-warn';
+        }
+      }
+
+      function renderFortuneEditor() {
+        fortuneEditorList.innerHTML = fortunes.map((item, idx) => `
+          <div class="fortune-edit-item" data-idx="${idx}">
+            <div class="fortune-edit-top">
+              <span class="fortune-index-badge">#${idx + 1}</span>
+              <input type="text" class="input-field title-input" value="${escapeAttr(item.title)}" placeholder="Tên quẻ" />
+              <div class="rate-input-wrap">
+                <input type="number" min="0" max="100" step="1" class="input-field rate-input" value="${Number(item.weight)}" />
+                <span style="font-weight:800; font-size:13px; color:#7D0606;">%</span>
+              </div>
+            </div>
+            <input type="text" class="input-field content-input" value="${escapeAttr(item.content)}" placeholder="Nội dung hiển thị khi trúng quẻ" />
+          </div>
+        `).join('');
+
+        fortuneEditorList.querySelectorAll('.rate-input').forEach((inp) => {
+          inp.addEventListener('input', updateTotalRateUI);
+        });
+        updateTotalRateUI();
+      }
+
+      btnResetDefaultFortunes.addEventListener('click', () => {
+        saveFortunes(JSON.parse(JSON.stringify(DEFAULT_FORTUNES)));
+        renderFortuneEditor();
+        showToast('Đã khôi phục 8 quẻ mặc định');
+      });
+
+      btnBackFromEditor.addEventListener('click', () => {
+        showSettingsView('main');
+      });
+
+      btnSaveFortunes.addEventListener('click', () => {
+        const rows = fortuneEditorList.querySelectorAll('.fortune-edit-item');
+        const updated = [];
+        let total = 0;
+
+        rows.forEach((row, idx) => {
+          const title = row.querySelector('.title-input').value.trim() || `Quẻ ${idx + 1}`;
+          const content = row.querySelector('.content-input').value.trim() || `Nội dung quẻ ${idx + 1}`;
+          const weight = Math.max(0, Number(row.querySelector('.rate-input').value) || 0);
+          total += weight;
+          updated.push({ id: idx + 1, title, content, weight });
+        });
+
+        if (total <= 0) {
+          showToast('Tổng tỉ lệ phải lớn hơn 0%');
+          return;
+        }
+
+        saveFortunes(updated);
+        showToast('Đã lưu cài đặt quẻ và tỉ lệ');
+        showSettingsView('main');
+      });
+
+      // =========================================================================
+      // 7. OFFLINE SERVICE WORKER & AUTO VERSION CHECK / UPDATE
+      // =========================================================================
+      async function checkForNewVersion(isManual = false) {
+        updateStatusText.textContent = 'Đang kiểm tra phiên bản mới...';
+        try {
+          if (swRegistration) {
+            await swRegistration.update();
+          }
+          const resp = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (resp.ok) {
+            const remote = await resp.json();
+            if (remote && remote.version && remote.version !== APP_VERSION) {
+              updateBadgeDot.classList.add('visible');
+              updateStatusText.textContent = `Phát hiện bản mới v${remote.version} - Đang cập nhật...`;
+              showToast(`Đang cập nhật lên phiên bản v${remote.version}...`);
+
+              if (swRegistration && swRegistration.waiting) {
+                swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+              }
+              setTimeout(() => {
+                window.location.reload();
+              }, 1100);
+              return;
+            }
+          }
+          updateBadgeDot.classList.remove('visible');
+          updateStatusText.textContent = navigator.onLine
+            ? `Đã cập nhật bản mới nhất (v${APP_VERSION})`
+            : `Đang chạy chế độ Offline (v${APP_VERSION})`;
+          if (isManual) {
+            showToast(`Bạn đang dùng phiên bản mới nhất v${APP_VERSION}`);
+          }
+        } catch (err) {
+          updateStatusText.textContent = `Đang chạy chế độ Offline (v${APP_VERSION})`;
+          if (isManual) {
+            showToast('Đang ở chế độ Offline, dữ liệu đã được lưu sẵn');
+          }
+        }
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', async () => {
+          try {
+            swRegistration = await navigator.serviceWorker.register('./sw.js');
+            swRegistration.addEventListener('updatefound', () => {
+              const newWorker = swRegistration.installing;
+              if (newWorker) {
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    updateBadgeDot.classList.add('visible');
+                    updateStatusText.textContent = 'Có bản cập nhật mới, đang tải lại...';
+                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                  }
+                });
+              }
+            });
+
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              window.location.reload();
+            });
+          } catch (e) {}
+          checkForNewVersion(false);
+        });
+      } else {
+        window.addEventListener('load', () => checkForNewVersion(false));
+      }
+
+      window.addEventListener('online', () => checkForNewVersion(false));
+      btnCheckUpdate.addEventListener('click', () => checkForNewVersion(true));
+
+      // Escaping helpers
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function escapeAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      // Initialize UI on Boot
+      renderEightStickSVGs();
+      updateMusicButtonsUI();
+    })();
+  </script>
+</body>
+</html>
