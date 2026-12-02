@@ -167,10 +167,10 @@
     .fortune-stage {
       position: absolute;
       left: 50%;
-      bottom: 10.5%;
+      bottom: 10%;
       transform: translateX(-50%);
-      width: 240px;
-      height: 360px;
+      width: 256px;
+      height: 380px;
       z-index: 10;
       display: flex;
       flex-direction: column;
@@ -179,49 +179,49 @@
       cursor: pointer;
     }
 
-    /* Multi-Layer SVG Container for Tube + 8 Individual Sticks */
+    /* Multi-Layer SVG Container for Hexagonal Box + 8 Individual Paddle Cards */
     .cylinder-assembly {
       position: relative;
-      width: 210px;
-      height: 310px;
-      transform-origin: 50% 88%;
+      width: 236px;
+      height: 334px;
+      transform-origin: 50% 90%;
       will-change: transform;
     }
 
-    /* Shaking animation for the whole cylinder during 4s */
+    /* Shaking animation for the whole hexagonal box during 4s */
     .cylinder-assembly.is-shaking {
       animation: cylinderShake 0.24s ease-in-out infinite;
     }
 
     @keyframes cylinderShake {
       0%   { transform: rotate(0deg) translateY(0px); }
-      18%  { transform: rotate(-9.5deg) translateY(-6px); }
-      38%  { transform: rotate(8.5deg) translateY(-2px); }
-      58%  { transform: rotate(-7.5deg) translateY(-8px); }
-      78%  { transform: rotate(9deg) translateY(-3px); }
+      18%  { transform: rotate(-9deg) translateY(-6px); }
+      38%  { transform: rotate(8deg) translateY(-2px); }
+      58%  { transform: rotate(-7deg) translateY(-8px); }
+      78%  { transform: rotate(8.5deg) translateY(-3px); }
       100% { transform: rotate(0deg) translateY(0px); }
     }
 
-    /* Layer 1: Back Rim & Dark Inner Cavity of Tube */
+    /* Layer 1: Back Inner Walls of Hexagonal Fortune Box */
     .tube-back-layer {
       position: absolute;
-      bottom: 16px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: 146px;
-      height: 196px;
+      width: 196px;
+      height: 235px;
       z-index: 1;
       pointer-events: none;
     }
 
-    /* Layer 2: Container for 8 Separated SVG Bamboo Fortune Sticks */
+    /* Layer 2: Container for 8 Separated SVG Paddle Fortune Cards */
     .sticks-layer-group {
       position: absolute;
       bottom: 72px;
       left: 50%;
       transform: translateX(-50%);
-      width: 150px;
-      height: 220px;
+      width: 190px;
+      height: 245px;
       z-index: 2;
       pointer-events: none;
     }
@@ -230,11 +230,12 @@
       position: absolute;
       bottom: 0;
       left: 50%;
-      width: 22px;
-      height: 175px;
-      transform-origin: 50% 92%;
+      width: 50px;
+      height: 184px;
+      transform-origin: 50% 94%;
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
       will-change: transform;
+      filter: drop-shadow(0 3px 5px rgba(55, 2, 2, 0.45));
     }
 
     /* Individual stick rattle animation during 4s shake */
@@ -255,22 +256,22 @@
       }
     }
 
-    /* Winning stick emerging upward out of the cylinder */
+    /* Winning card emerging upward out of the hexagonal box */
     .bamboo-stick-svg.is-winner {
-      z-index: 5;
-      transform: translateX(-50%) translateY(-132px) rotate(0deg) scale(1.14) !important;
-      filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.95));
+      z-index: 6 !important;
+      transform: translateX(-50%) translateY(-134px) rotate(0deg) scale(1.16) !important;
+      filter: drop-shadow(0 0 16px rgba(255, 224, 102, 0.95));
     }
 
     /* Golden aura burst behind winning stick */
     .winner-aura {
       position: absolute;
-      top: -12px;
+      top: -14px;
       left: 50%;
       transform: translateX(-50%) scale(0.4);
-      width: 170px;
-      height: 170px;
-      z-index: 4;
+      width: 180px;
+      height: 180px;
+      z-index: 5;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -287,22 +288,22 @@
       to   { transform: translateX(-50%) rotate(360deg); }
     }
 
-    /* Layer 3: Front Body of Bamboo/Lacquer Fortune Tube */
+    /* Layer 3: Front 3 Faces of Hexagonal Crimson & Gold Box */
     .tube-front-layer {
       position: absolute;
       bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: 162px;
-      height: 204px;
+      width: 196px;
+      height: 235px;
       z-index: 3;
       pointer-events: none;
-      filter: drop-shadow(0 12px 16px rgba(45, 2, 2, 0.65));
+      filter: drop-shadow(0 12px 18px rgba(48, 2, 2, 0.62));
     }
 
     /* Subtle idle tap instruction pill */
     .tap-cue {
-      margin-top: 4px;
+      margin-top: 2px;
       padding: 6px 16px;
       border-radius: 999px;
       background: linear-gradient(180deg, rgba(145, 10, 10, 0.92), rgba(86, 4, 4, 0.95));
@@ -903,13 +904,11 @@
     <header class="top-hud">
       <div class="hud-group">
         <button class="hud-btn" id="btnMusic" type="button" aria-label="Bật tắt nhạc nền">
-          <!-- Music On SVG -->
           <svg id="iconMusicOn" viewBox="0 0 24 24" fill="none">
             <path d="M9 17.5V6.2L19 4V15.3" stroke="#FFD369" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="6.5" cy="17.5" r="2.8" fill="#FFD369"/>
             <circle cx="16.5" cy="15.3" r="2.8" fill="#FFD369"/>
           </svg>
-          <!-- Music Off SVG -->
           <svg id="iconMusicOff" class="hidden-view" viewBox="0 0 24 24" fill="none">
             <path d="M9 17.5V6.2L19 4V15.3" stroke="#FFD369" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
             <circle cx="6.5" cy="17.5" r="2.6" fill="#FFD369" opacity="0.55"/>
@@ -921,7 +920,6 @@
 
       <div class="hud-group">
         <button class="hud-btn" id="btnHistory" type="button" aria-label="Lịch sử gieo quẻ">
-          <!-- Scroll History SVG -->
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M7 4H17C18.6569 4 20 5.34315 20 7V17C20 18.6569 18.6569 20 17 20H7C5.34315 20 4 18.6569 4 17V7C4 5.34315 5.34315 4 7 4Z" stroke="#FFD369" stroke-width="2"/>
             <path d="M12 8V12.2L15 14" stroke="#FFF0B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -930,7 +928,6 @@
 
         <button class="hud-btn" id="btnSettings" type="button" aria-label="Cài đặt">
           <span class="update-dot" id="updateBadgeDot"></span>
-          <!-- Ornate Gear SVG -->
           <svg viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="12" r="3.2" stroke="#FFF0B8" stroke-width="2.2"/>
             <path d="M12 2.8V5.1M12 18.9V21.2M4.93 4.93L6.56 6.56M17.44 17.44L19.07 19.07M2.8 12H5.1M18.9 12H21.2M4.93 19.07L6.56 17.44M17.44 6.56L19.07 4.93" stroke="#FFD369" stroke-width="2.3" stroke-linecap="round"/>
@@ -939,8 +936,8 @@
       </div>
     </header>
 
-    <!-- 4. Interactive Fortune Cylinder & 8 Separate SVG Bamboo Sticks -->
-    <main class="fortune-stage" id="fortuneTrigger" role="button" tabindex="0" aria-label="Chạm vào ống quẻ để gieo quẻ đầu năm">
+    <!-- 4. Interactive Hexagonal Fortune Box & 8 Separate SVG Paddle Fortune Cards -->
+    <main class="fortune-stage" id="fortuneTrigger" role="button" tabindex="0" aria-label="Chạm vào hộp quẻ để gieo quẻ đầu năm">
       <div class="cylinder-assembly" id="cylinderAssembly">
         <!-- Winner Radial Aura SVG -->
         <svg class="winner-aura" id="winnerAura" viewBox="0 0 160 160" fill="none">
@@ -964,81 +961,143 @@
           </g>
         </svg>
 
-        <!-- SVG LAYER 1: Back Rim & Dark Inner Cavity of Fortune Tube -->
-        <svg class="tube-back-layer" viewBox="0 0 150 200" fill="none">
+        <!-- SVG LAYER 1: Back Inner Walls of Hexagonal Fortune Box -->
+        <svg class="tube-back-layer" viewBox="0 0 200 240" fill="none">
           <defs>
-            <linearGradient id="tubeInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#290202"/>
-              <stop offset="100%" stop-color="#520707"/>
+            <linearGradient id="hexInnerLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#5E0505"/>
+              <stop offset="100%" stop-color="#300202"/>
             </linearGradient>
-            <linearGradient id="rimBackGold" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#B87314"/>
-              <stop offset="50%" stop-color="#FFE082"/>
-              <stop offset="100%" stop-color="#B87314"/>
+            <linearGradient id="hexInnerCenter" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#450303"/>
+              <stop offset="100%" stop-color="#220101"/>
+            </linearGradient>
+            <linearGradient id="hexInnerRight" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#6B0606"/>
+              <stop offset="100%" stop-color="#360202"/>
             </linearGradient>
           </defs>
-          <!-- Back upper lip -->
-          <ellipse cx="75" cy="24" rx="64" ry="17" fill="url(#rimBackGold)"/>
-          <!-- Deep interior cavity -->
-          <ellipse cx="75" cy="26" rx="58" ry="14" fill="url(#tubeInnerGrad)"/>
+          <!-- Back-Left Inner Face -->
+          <polygon points="22,68 64,48 64,142 22,142" fill="url(#hexInnerLeft)"/>
+          <!-- Back-Center Inner Face -->
+          <polygon points="64,48 136,48 136,142 64,142" fill="url(#hexInnerCenter)"/>
+          <!-- Back-Right Inner Face -->
+          <polygon points="136,48 178,68 178,142 136,142" fill="url(#hexInnerRight)"/>
+          <!-- Inner vertical crease lines -->
+          <line x1="64" y1="48" x2="64" y2="130" stroke="#240101" stroke-width="1.2"/>
+          <line x1="136" y1="48" x2="136" y2="130" stroke="#240101" stroke-width="1.2"/>
+          <!-- Back Top Rim Edge Highlight -->
+          <polyline points="22,68 64,48 136,48 178,68" fill="none" stroke="#E82424" stroke-width="2" stroke-linejoin="round"/>
         </svg>
 
-        <!-- SVG LAYER 2: 8 Separate SVG Bamboo Fortune Sticks (Generated dynamically as 8 distinct SVG layers) -->
+        <!-- SVG LAYER 2: 8 Separate SVG Paddle Fortune Cards (Generated dynamically as 8 distinct SVG layers) -->
         <div class="sticks-layer-group" id="sticksLayerGroup"></div>
 
-        <!-- SVG LAYER 3: Front Body of Ornate Red & Gold Fortune Tube -->
-        <svg class="tube-front-layer" viewBox="0 0 166 210" fill="none">
+        <!-- SVG LAYER 3: Front 3 Faces of Hexagonal Crimson & Gold Fortune Box -->
+        <svg class="tube-front-layer" viewBox="0 0 200 240" fill="none">
           <defs>
-            <linearGradient id="tubeRedBody" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#690404"/>
-              <stop offset="22%" stop-color="#B81414"/>
-              <stop offset="50%" stop-color="#D91E1E"/>
-              <stop offset="78%" stop-color="#A80E0E"/>
-              <stop offset="100%" stop-color="#590303"/>
+            <!-- Left Angled Face Crimson Gradient -->
+            <linearGradient id="hexLeftFace" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#B00E0E"/>
+              <stop offset="100%" stop-color="#870707"/>
             </linearGradient>
-            <linearGradient id="goldBandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#9E5E0E"/>
-              <stop offset="28%" stop-color="#FFD978"/>
-              <stop offset="50%" stop-color="#FFF2BD"/>
-              <stop offset="72%" stop-color="#F5B841"/>
-              <stop offset="100%" stop-color="#8C510A"/>
+            <!-- Center Flat Face Bright Crimson Gradient -->
+            <linearGradient id="hexCenterFace" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#E31717"/>
+              <stop offset="55%" stop-color="#CF1111"/>
+              <stop offset="100%" stop-color="#B30C0C"/>
             </linearGradient>
-            <linearGradient id="medallionGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#FFF0B5"/>
-              <stop offset="50%" stop-color="#F7BA45"/>
-              <stop offset="100%" stop-color="#B87212"/>
+            <!-- Right Angled Face Crimson Gradient -->
+            <linearGradient id="hexRightFace" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#BA1010"/>
+              <stop offset="100%" stop-color="#8F0808"/>
+            </linearGradient>
+
+            <!-- Gold Foil Gradients for Center vs Side Faces -->
+            <linearGradient id="goldCenterBand" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFD45A"/>
+              <stop offset="50%" stop-color="#FFE380"/>
+              <stop offset="100%" stop-color="#F7C242"/>
+            </linearGradient>
+            <linearGradient id="goldSideLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#C98A18"/>
+              <stop offset="100%" stop-color="#E6A928"/>
+            </linearGradient>
+            <linearGradient id="goldSideRight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#E8AC2C"/>
+              <stop offset="100%" stop-color="#C48514"/>
             </linearGradient>
           </defs>
 
-          <!-- Main Cylinder Body -->
-          <path d="M19 28 C19 39, 147 39, 147 28 L142 182 C142 196, 24 196, 24 182 Z" fill="url(#tubeRedBody)" stroke="#702F04" stroke-width="1.5"/>
+          <!-- 3 Outer Hexagonal Vertical Faces -->
+          <!-- Left Angled Face -->
+          <polygon points="22,68 64,88 64,226 22,206" fill="url(#hexLeftFace)"/>
+          <!-- Center Front Face -->
+          <polygon points="64,88 136,88 136,226 64,226" fill="url(#hexCenterFace)"/>
+          <!-- Right Angled Face -->
+          <polygon points="136,88 178,68 178,206 136,226" fill="url(#hexRightFace)"/>
 
-          <!-- Subtle vertical bamboo slats shading -->
-          <line x1="48" y1="36" x2="50" y2="189" stroke="#4D0202" stroke-width="1.2" opacity="0.45"/>
-          <line x1="83" y1="38" x2="83" y2="192" stroke="#4D0202" stroke-width="1.2" opacity="0.35"/>
-          <line x1="118" y1="36" x2="116" y2="189" stroke="#4D0202" stroke-width="1.2" opacity="0.45"/>
+          <!-- Upper Golden Ribbon Band across all 3 visible faces -->
+          <polygon points="22,78 64,98 64,109 22,89" fill="url(#goldSideLeft)"/>
+          <polygon points="64,98 136,98 136,109 64,109" fill="url(#goldCenterBand)"/>
+          <polygon points="136,98 178,78 178,89 136,109" fill="url(#goldSideRight)"/>
 
-          <!-- Front Upper Rim Arc (Overlaps bottom of sticks) -->
-          <path d="M17 24 C17 37, 149 37, 149 24 L148 34 C148 47, 18 47, 18 34 Z" fill="url(#goldBandGrad)" stroke="#7A3E06" stroke-width="1"/>
+          <!-- Lower Thin Golden Ribbon Stripe -->
+          <polygon points="22,172 64,192 64,200 22,180" fill="url(#goldSideLeft)"/>
+          <polygon points="64,192 136,192 136,200 64,200" fill="url(#goldCenterBand)"/>
+          <polygon points="136,192 178,172 178,180 136,200" fill="url(#goldSideRight)"/>
 
-          <!-- Decorative Upper Cloud Scroll Band -->
-          <path d="M19 46 C45 55, 121 55, 147 46 L146 55 C120 64, 46 64, 20 55 Z" fill="url(#goldBandGrad)" opacity="0.92"/>
+          <!-- Bottom Thick Golden Base Trim -->
+          <polygon points="22,189 64,209 64,226 22,206" fill="url(#goldSideLeft)"/>
+          <polygon points="64,209 136,209 136,226 64,226" fill="url(#goldCenterBand)"/>
+          <polygon points="136,209 178,189 178,206 136,226" fill="url(#goldSideRight)"/>
 
-          <!-- Center Diamond Golden Plaque -->
-          <g transform="translate(83, 112)">
-            <polygon points="0,-38 38,0 0,38 -38,0" fill="url(#medallionGrad)" stroke="#6E0707" stroke-width="2.2"/>
-            <polygon points="0,-30 30,0 0,30 -30,0" fill="#8F0A0A" stroke="#FFE394" stroke-width="1.4"/>
-            <!-- Corner golden dots -->
-            <circle cx="0" cy="-21" r="2.2" fill="#FFD978"/>
-            <circle cx="21" cy="0" r="2.2" fill="#FFD978"/>
-            <circle cx="0" cy="21" r="2.2" fill="#FFD978"/>
-            <circle cx="-21" cy="0" r="2.2" fill="#FFD978"/>
-            <!-- Stylized Vietnamese LỘC Typography inside plaque -->
-            <text x="0" y="6" text-anchor="middle" fill="#FFE699" font-size="16" font-weight="900" letter-spacing="1">LỘC</text>
+          <!-- Subtle Vertical Crease Highlights between Hexagonal Faces -->
+          <line x1="64" y1="88" x2="64" y2="226" stroke="#FF5E5E" stroke-width="0.9" opacity="0.45"/>
+          <line x1="136" y1="88" x2="136" y2="226" stroke="#FF5E5E" stroke-width="0.9" opacity="0.45"/>
+
+          <!-- Crisp Top Front Rim Highlight -->
+          <polyline points="22,68 64,88 136,88 178,68" fill="none" stroke="#FF4A4A" stroke-width="1.6" stroke-linejoin="round"/>
+
+          <!-- Center 8-Petal Golden Plum Blossom Emblem on Front Face -->
+          <g transform="translate(100, 150)">
+            <!-- 8 Rounded Golden Petals -->
+            <circle cx="0" cy="-16.5" r="8.2" fill="#FFD55A"/>
+            <circle cx="11.7" cy="-11.7" r="8.2" fill="#FFD55A"/>
+            <circle cx="16.5" cy="0" r="8.2" fill="#FFD55A"/>
+            <circle cx="11.7" cy="11.7" r="8.2" fill="#FFD55A"/>
+            <circle cx="0" cy="16.5" r="8.2" fill="#FFD55A"/>
+            <circle cx="-11.7" cy="11.7" r="8.2" fill="#FFD55A"/>
+            <circle cx="-16.5" cy="0" r="8.2" fill="#FFD55A"/>
+            <circle cx="-11.7" cy="-11.7" r="8.2" fill="#FFD55A"/>
+            <!-- Golden Petal Base Fill -->
+            <circle cx="0" cy="0" r="15" fill="#FFD55A"/>
+
+            <!-- Crimson Center Core -->
+            <circle cx="0" cy="0" r="6.8" fill="#CC1010"/>
+
+            <!-- 8 Crimson Stamen Rays & Tip Dots -->
+            <g stroke="#CC1010" stroke-width="1.35" stroke-linecap="round">
+              <line x1="0" y1="0" x2="0" y2="-15.5"/>
+              <line x1="0" y1="0" x2="11" y2="-11"/>
+              <line x1="0" y1="0" x2="15.5" y2="0"/>
+              <line x1="0" y1="0" x2="11" y2="11"/>
+              <line x1="0" y1="0" x2="0" y2="15.5"/>
+              <line x1="0" y1="0" x2="-11" y2="11"/>
+              <line x1="0" y1="0" x2="-15.5" y2="0"/>
+              <line x1="0" y1="0" x2="-11" y2="-11"/>
+            </g>
+            <g fill="#CC1010">
+              <circle cx="0" cy="-16.2" r="1.5"/>
+              <circle cx="11.5" cy="-11.5" r="1.5"/>
+              <circle cx="16.2" cy="0" r="1.5"/>
+              <circle cx="11.5" cy="11.5" r="1.5"/>
+              <circle cx="0" cy="16.2" r="1.5"/>
+              <circle cx="-11.5" cy="11.5" r="1.5"/>
+              <circle cx="-16.2" cy="0" r="1.5"/>
+              <circle cx="-11.5" cy="-11.5" r="1.5"/>
+            </g>
           </g>
-
-          <!-- Bottom Decorative Gold Collar -->
-          <path d="M22 168 C48 178, 118 178, 144 168 L142 183 C142 197, 24 197, 24 183 Z" fill="url(#goldBandGrad)" stroke="#7A3E06" stroke-width="1.2"/>
         </svg>
       </div>
 
@@ -1048,7 +1107,7 @@
           <path d="M12 3V6M12 18V21M4.93 4.93L7.05 7.05M16.95 16.95L19.07 19.07M3 12H6M18 12H21" stroke="#FFD369" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="12" cy="12" r="3.5" fill="#FFF0B8"/>
         </svg>
-        <span id="tapCueText">Chạm ống xin quẻ</span>
+        <span id="tapCueText">Chạm hộp xin quẻ</span>
       </div>
     </main>
 
@@ -1161,7 +1220,7 @@
               <div class="setting-row">
                 <div>
                   <div class="setting-label">Hiệu ứng âm thanh lắc & mở quẻ</div>
-                  <div class="setting-sub">Tiếng thẻ tre va chạm và chuông chúc mừng</div>
+                  <div class="setting-sub">Tiếng thẻ quẻ va chạm và chuông chúc mừng</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="toggleSfx" checked />
@@ -1221,7 +1280,7 @@
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label" id="versionDisplayLabel">Phiên bản hiện tại: v1.0.0</div>
+                  <div class="setting-label" id="versionDisplayLabel">Phiên bản hiện tại: v1.1.0</div>
                   <div class="setting-sub" id="updateStatusText">Sẵn sàng hoạt động Offline</div>
                 </div>
               </div>
@@ -1305,7 +1364,7 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = '1.0.0';
+      const APP_VERSION = '1.1.0';
       const ADMIN_PASSCODE = '1234';
       const STORAGE_KEYS = {
         FORTUNES: 'hai_que_fortunes_v1',
@@ -1338,7 +1397,6 @@
       const sticksLayerGroup = document.getElementById('sticksLayerGroup');
       const winnerAura = document.getElementById('winnerAura');
       const fortuneTrigger = document.getElementById('fortuneTrigger');
-      const tapCue = document.getElementById('tapCue');
       const tapCueText = document.getElementById('tapCueText');
 
       const btnMusic = document.getElementById('btnMusic');
@@ -1453,57 +1511,63 @@
       }
 
       // =========================================================================
-      // 1. RENDER 8 SEPARATE SVG BAMBOO STICKS INSIDE THE CYLINDER
+      // 1. RENDER 8 SEPARATE SVG PADDLE FORTUNE CARDS INSIDE HEXAGONAL BOX
       // =========================================================================
-      const ROMAN_LABELS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
       const STICK_LAYOUTS = [
-        { x: -46, y: 12, rot: -15, delay: '0.00s', shakeLift: 18, shakeRot: 6 },
-        { x: -33, y: 5,  rot: -10, delay: '0.05s', shakeLift: 22, shakeRot: -5 },
-        { x: -20, y: 0,  rot: -6,  delay: '0.11s', shakeLift: 19, shakeRot: 7 },
-        { x: -7,  y: -3, rot: -2,  delay: '0.03s', shakeLift: 25, shakeRot: -6 },
-        { x: 7,   y: -2, rot: 3,   delay: '0.08s', shakeLift: 24, shakeRot: 6 },
-        { x: 20,  y: 1,  rot: 7,   delay: '0.14s', shakeLift: 20, shakeRot: -7 },
-        { x: 33,  y: 6,  rot: 11,  delay: '0.02s', shakeLift: 22, shakeRot: 5 },
-        { x: 45,  y: 13, rot: 15,  delay: '0.09s', shakeLift: 17, shakeRot: -6 }
+        // Back row of 4 cards (slightly higher inside box)
+        { x: -34, y: -16, rot: -10, z: 1, delay: '0.00s', shakeLift: 17, shakeRot: 5 },
+        { x: -12, y: -32, rot: -3,  z: 1, delay: '0.06s', shakeLift: 22, shakeRot: -4 },
+        { x: 14,  y: -24, rot: 4,   z: 1, delay: '0.11s', shakeLift: 20, shakeRot: 5 },
+        { x: 36,  y: -14, rot: 10,  z: 1, delay: '0.03s', shakeLift: 16, shakeRot: -5 },
+        // Front row of 4 cards (overlapping cleanly in front)
+        { x: -42, y: 6,   rot: -13, z: 2, delay: '0.08s', shakeLift: 19, shakeRot: -6 },
+        { x: -16, y: -4,  rot: -4,  z: 3, delay: '0.14s', shakeLift: 24, shakeRot: 5 },
+        { x: 12,  y: -8,  rot: 4,   z: 2, delay: '0.02s', shakeLift: 21, shakeRot: -5 },
+        { x: 30,  y: 4,   rot: 8,   z: 3, delay: '0.09s', shakeLift: 18, shakeRot: 6 }
       ];
 
       function renderEightStickSVGs() {
         sticksLayerGroup.innerHTML = '';
         STICK_LAYOUTS.forEach((cfg, idx) => {
+          const stickNumber = idx + 1;
           const svgNS = 'http://www.w3.org/2000/svg';
           const svg = document.createElementNS(svgNS, 'svg');
-          svg.setAttribute('viewBox', '0 0 26 190');
+          svg.setAttribute('viewBox', '0 0 54 196');
           svg.setAttribute('class', 'bamboo-stick-svg');
           svg.setAttribute('id', `bambooStick-${idx}`);
-          svg.style.setProperty('--base-x', `${cfg.x - 11}px`);
+          svg.style.zIndex = String(cfg.z);
+          svg.style.setProperty('--base-x', `${cfg.x - 25}px`);
           svg.style.setProperty('--base-y', `${cfg.y}px`);
           svg.style.setProperty('--base-rot', `${cfg.rot}deg`);
           svg.style.setProperty('--rattle-delay', cfg.delay);
           svg.style.setProperty('--shake-lift', `${cfg.shakeLift}px`);
           svg.style.setProperty('--shake-rot', `${cfg.shakeRot}deg`);
           svg.style.setProperty('--shake-x', `${idx % 2 === 0 ? 3 : -3}px`);
-          svg.style.transform = `translateX(${cfg.x - 11}px) translateY(${cfg.y}px) rotate(${cfg.rot}deg)`;
+          svg.style.transform = `translateX(${cfg.x - 25}px) translateY(${cfg.y}px) rotate(${cfg.rot}deg)`;
 
           svg.innerHTML = `
             <defs>
-              <linearGradient id="bambooWood-${idx}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#B87324"/>
-                <stop offset="32%" stop-color="#FCE19C"/>
-                <stop offset="68%" stop-color="#E5A84B"/>
-                <stop offset="100%" stop-color="#965614"/>
+              <linearGradient id="paddleRed-${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#DF1616"/>
+                <stop offset="65%" stop-color="#C90E0E"/>
+                <stop offset="100%" stop-color="#A60909"/>
               </linearGradient>
             </defs>
-            <!-- Bamboo Stick Body -->
-            <path d="M4 16 C4 8, 22 8, 22 16 L20 186 L6 186 Z" fill="url(#bambooWood-${idx})" stroke="#6B3708" stroke-width="1.1"/>
-            <!-- Crimson Lacquered Top Tip -->
-            <path d="M4.3 15 C4.3 8.2, 21.7 8.2, 21.7 15 L21.4 30 L4.6 30 Z" fill="#A80E0E"/>
-            <rect x="4.5" y="28" width="17" height="3.2" fill="#FFD369"/>
-            <!-- Bamboo Joint Ring -->
-            <rect x="5" y="76" width="16" height="2.6" rx="1" fill="#8C4E12" opacity="0.75"/>
-            <!-- Vertical Stick Numeral -->
-            <text x="13" y="54" text-anchor="middle" fill="#7A0909" font-size="9.5" font-weight="900">${ROMAN_LABELS[idx]}</text>
-            <!-- Decorative Seal Line -->
-            <line x1="13" y1="60" x2="13" y2="71" stroke="#9E0B0B" stroke-width="1.3" stroke-linecap="round"/>
+            <!-- Red Paddle Card Silhouette with Notched Top Corners & Tapered Neck -->
+            <path d="M9 4 L45 4 L45 8 L49 8 L49 102 L37 124 L36 194 L18 194 L17 124 L5 102 L5 8 L9 8 Z"
+                  fill="url(#paddleRed-${idx})"
+                  stroke="#870606"
+                  stroke-width="1"/>
+            <!-- Crisp Inner Golden Border Frame with Rounded Tapered Base -->
+            <path d="M12 7.5 L42 7.5 L42 11 L45.5 11 L45.5 100.5 L34.2 120.5 Q27 126.5 19.8 120.5 L8.5 100.5 L8.5 11 L12 11 Z"
+                  fill="none"
+                  stroke="#FFD55A"
+                  stroke-width="1.35"
+                  stroke-linejoin="round"/>
+            <!-- Golden Medallion Circle -->
+            <circle cx="27" cy="34" r="12.5" fill="#FFD55A"/>
+            <!-- Bold Crimson Number (1 - 8) -->
+            <text x="27" y="40" text-anchor="middle" fill="#C90E0E" font-size="16.5" font-weight="900">${stickNumber}</text>
           `;
           sticksLayerGroup.appendChild(svg);
         });
@@ -1515,7 +1579,8 @@
           const el = document.getElementById(`bambooStick-${idx}`);
           if (el) {
             el.classList.remove('is-winner');
-            el.style.transform = `translateX(${cfg.x - 11}px) translateY(${cfg.y}px) rotate(${cfg.rot}deg)`;
+            el.style.zIndex = String(cfg.z);
+            el.style.transform = `translateX(${cfg.x - 25}px) translateY(${cfg.y}px) rotate(${cfg.rot}deg)`;
           }
         });
       }
@@ -1529,32 +1594,31 @@
       let bgmStep = 0;
       let isBgmPlaying = false;
 
-      // Joyful Vietnamese Spring Pentatonic Melody (C5, D5, E5, G5, A5, C6)
       const TET_MELODY = [
-        { f: 523.25, d: 0.28 }, // C5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 880.00, d: 0.42 }, // A5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 587.33, d: 0.45 }, // D5
+        { f: 523.25, d: 0.28 },
+        { f: 659.25, d: 0.28 },
+        { f: 783.99, d: 0.28 },
+        { f: 880.00, d: 0.42 },
+        { f: 783.99, d: 0.28 },
+        { f: 659.25, d: 0.28 },
+        { f: 587.33, d: 0.45 },
         { f: 0,      d: 0.18 },
-        { f: 587.33, d: 0.28 }, // D5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 1046.50, d: 0.46 }, // C6
-        { f: 880.00, d: 0.28 }, // A5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 659.25, d: 0.48 }, // E5
+        { f: 587.33, d: 0.28 },
+        { f: 659.25, d: 0.28 },
+        { f: 783.99, d: 0.28 },
+        { f: 1046.50, d: 0.46 },
+        { f: 880.00, d: 0.28 },
+        { f: 783.99, d: 0.28 },
+        { f: 659.25, d: 0.48 },
         { f: 0,      d: 0.22 },
-        { f: 880.00, d: 0.28 }, // A5
-        { f: 783.99, d: 0.28 }, // G5
-        { f: 659.25, d: 0.28 }, // E5
-        { f: 587.33, d: 0.28 }, // D5
-        { f: 523.25, d: 0.36 }, // C5
-        { f: 587.33, d: 0.28 }, // D5
-        { f: 659.25, d: 0.44 }, // E5
-        { f: 523.25, d: 0.55 }, // C5
+        { f: 880.00, d: 0.28 },
+        { f: 783.99, d: 0.28 },
+        { f: 659.25, d: 0.28 },
+        { f: 587.33, d: 0.28 },
+        { f: 523.25, d: 0.36 },
+        { f: 587.33, d: 0.28 },
+        { f: 659.25, d: 0.44 },
+        { f: 523.25, d: 0.55 },
         { f: 0,      d: 0.35 }
       ];
 
@@ -1579,7 +1643,6 @@
         const osc2 = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
 
-        // Dan Tranh / Guzheng plucked harmonic blend
         osc1.type = 'triangle';
         osc1.frequency.setValueAtTime(freq, now);
 
@@ -1646,7 +1709,6 @@
         }
       }
 
-      // Hollow Bamboo Stick Clack Sound Effect during 4s Shake
       function playBambooClack() {
         if (!prefs.sfx) return;
         const ctx = ensureAudioContext();
@@ -1671,7 +1733,6 @@
         osc.stop(now + 0.07);
       }
 
-      // Celebratory Chime & Glissando when Stick Rises & Popup Opens
       function playRevealChime() {
         if (!prefs.sfx) return;
         const ctx = ensureAudioContext();
@@ -1696,7 +1757,6 @@
         });
       }
 
-      // Auto-start BGM immediately on load and unlock on first user interaction if suspended
       window.addEventListener('load', () => {
         if (prefs.bgm) {
           startBgm();
@@ -1755,7 +1815,7 @@
             const p = fwParticles[i];
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.032; // gentle gravity
+            p.vy += 0.032;
             p.vx *= 0.985;
             p.alpha -= p.decay;
 
@@ -1846,18 +1906,15 @@
         tapCueText.textContent = 'Đang gieo quẻ...';
         cylinderAssembly.classList.add('is-shaking');
 
-        // Trigger rhythmic bamboo clack sounds during the 4-second shake
         playBambooClack();
         const clackInterval = setInterval(() => {
           playBambooClack();
         }, 165);
 
-        // Shake for 4.0 seconds (4000ms)
         setTimeout(() => {
           clearInterval(clackInterval);
           cylinderAssembly.classList.remove('is-shaking');
 
-          // Pick winning fortune based on configured probabilities
           const { fortune, stickVisualIndex } = pickWeightedFortune();
           const winningStickEl = document.getElementById(`bambooStick-${stickVisualIndex}`);
 
@@ -1870,7 +1927,6 @@
 
           const timeStr = formatCurrentDateTime();
 
-          // Save to history
           const newRecord = {
             id: Date.now(),
             title: fortune.title,
@@ -1880,7 +1936,6 @@
           historyList.unshift(newRecord);
           saveHistory(historyList);
 
-          // Show fortune popup after stick finishes rising (900ms)
           setTimeout(() => {
             resultStickName.textContent = fortune.title;
             resultStickContent.textContent = fortune.content;
@@ -1888,7 +1943,7 @@
             resultModal.classList.add('open');
 
             isShaking = false;
-            tapCueText.textContent = 'Chạm ống xin quẻ';
+            tapCueText.textContent = 'Chạm hộp xin quẻ';
           }, 900);
         }, 4000);
       }
@@ -1916,7 +1971,7 @@
         clearHistoryLabel.textContent = 'Xóa Toàn Bộ Lịch Sử';
 
         if (!historyList.length) {
-          historyListContainer.innerHTML = '<div class="history-empty">Chưa có lịch sử gieo quẻ nào. Hãy chạm vào ống quẻ để đón lộc đầu năm!</div>';
+          historyListContainer.innerHTML = '<div class="history-empty">Chưa có lịch sử gieo quẻ nào. Hãy chạm vào hộp quẻ để đón lộc đầu năm!</div>';
           btnClearHistory.style.display = 'none';
           return;
         }
@@ -2023,7 +2078,6 @@
         }
       });
 
-      // Passcode 1234 Gate Logic
       btnOpenPasscode.addEventListener('click', () => {
         showSettingsView('passcode');
       });
@@ -2071,7 +2125,6 @@
         }
       });
 
-      // Fortune Contents & Rates Editor
       function updateTotalRateUI() {
         const rateInputs = fortuneEditorList.querySelectorAll('.rate-input');
         let sum = 0;
@@ -2211,7 +2264,6 @@
       window.addEventListener('online', () => checkForNewVersion(false));
       btnCheckUpdate.addEventListener('click', () => checkForNewVersion(true));
 
-      // Escaping helpers
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -2228,7 +2280,6 @@
           .replace(/>/g, '&gt;');
       }
 
-      // Initialize UI on Boot
       renderEightStickSVGs();
       updateMusicButtonsUI();
     })();

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'hai-que-binh-an-v1.0.0';
+const CACHE_VERSION = 'hai-que-binh-an-v1.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,6 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
 
-  // Always network-first for version.json so auto-update check gets latest GitHub version
   if (reqUrl.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
@@ -48,7 +47,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background refresh for offline resilience
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
